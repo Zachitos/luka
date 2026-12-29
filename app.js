@@ -162,7 +162,7 @@ map.addControl(new maplibregl.AttributionControl({ compact: false }), 'bottom-ri
 map.addControl(new maplibregl.ScaleControl({ maxWidth: 110 }), 'bottom-left');
 window.carte = map;
 
-let echecs = 0;
+let echecs = 0, pret = false;
 const alerter = x => { $('alerte').hidden = false; $('alerte').textContent = x; };
 map.on('error', e => {
   if (e.sourceId !== 'ign' && e.sourceId !== 'esri') { console.error(e.error); return; }
@@ -552,6 +552,7 @@ $('nb-p').textContent = PISTES.length; $('nb-c').textContent = CAMS.length;
 majFiltres(); majListe(); fiche(); reglerTemps(); jouer(false); dessiner();
 lireSuivi().then(d => { suivi = d; majListe(); if (courant()) fiche(); })
   .catch(() => alerter(EN_LIGNE ? 'Les notes gardées sur cet appareil n\'ont pas pu être lues.' : 'Le suivi enregistré n\'a pas pu être lu. Relancez lancer.cmd avant de noter quoi que ce soit.'));
-map.on('load', () => { icones(); reglerTemps(); majTraces(); majCams(); dessiner(); poser(); cadrer(0); });
-document.fonts?.ready.then(() => map.loaded() && poser());
+// Dès que le style est prêt : ne pas attendre les photos, lentes sur une petite connexion.
+map.once('style.load', () => { pret = true; icones(); reglerTemps(); majTraces(); majCams(); dessiner(); poser(); cadrer(0); });
+document.fonts?.ready.then(() => pret && poser());
 })();
