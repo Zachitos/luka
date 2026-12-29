@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr" data-mode="ligne">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luka, dernier trajet connu</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="vendor/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="zone">
+  <div id="map"></div>
+  <div id="etiquettes" aria-hidden="true"></div>
+</main>
+
+<aside id="panneau" class="carte" aria-label="Scénarios et caméras">
+  <header class="tete">
+    <h1>Luka</h1>
+    <p>Kehl, nuit du 11 au 12 déc. 2026</p>
+  </header>
+  <div class="seg onglets" role="group" aria-label="Afficher">
+    <button id="ong-p" aria-pressed="true">Scénarios <span id="nb-p"></span></button>
+    <button id="ong-c" aria-pressed="false">Caméras <span id="nb-c"></span></button>
+  </div>
+  <div id="filtres"></div>
+  <div id="liste"></div>
+  <footer class="pied">
+    <div><p>Une information ? Police :</p><button id="b-sources" class="lien">Sources</button></div>
+    <p class="tel"><a href="tel:+33390231305">03 90 23 13 05</a><a href="tel:+49781212820">+49 781 21 2820</a></p>
+  </footer>
+</aside>
+
+<div id="kpis">
+  <div class="carte kpi"><i class="tuile"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></svg></i><p>Disparu depuis<strong id="k-jours"></strong></p></div>
+  <button class="carte kpi" id="k-p"><i class="tuile"><svg viewBox="0 0 24 24"><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="5.500" r="2.3"/><path d="M8.300 18.500H15a3.250 3.250 0 0 0 0-6.500H9a3.250 3.250 0 0 1 0-6.500h6.700"/></svg></i><p>Scénarios vérifiés<strong id="k-sc"></strong></p></button>
+  <button class="carte kpi" id="k-c"><i class="tuile"><svg viewBox="0 0 24 24"><rect x="3" y="6.500" width="12" height="11" rx="2"/><path d="m15 11 6-3v8l-6-3"/></svg></i><p>Caméras traitées<strong id="k-ca"></strong></p></button>
+</div>
+
+<div id="outils" class="carte" role="group" aria-label="Carte">
+  <button id="z-plus" aria-label="Zoomer" data-b="Zoomer"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="z-moins" aria-label="Dézoomer" data-b="Dézoomer"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button id="z-cadre" aria-label="Recadrer" data-b="Recadrer"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button id="z-rues" aria-pressed="false" aria-label="Noms des rues" data-b="Noms des rues"><svg viewBox="0 0 24 24"><path d="M7 3 4 21M17 3l3 18M12 4v3M12 10.500v3M12 17v3"/></svg></button>
+  <button id="z-cam" aria-pressed="true" aria-label="Caméras" data-b="Caméras"><svg viewBox="0 0 24 24"><rect x="3" y="6.500" width="12" height="11" rx="2"/><path d="m15 11 6-3v8l-6-3"/></svg></button>
+</div>
+
+<section id="fiche" class="carte" aria-label="Explication" aria-live="polite"></section>
+
+<section id="temps" class="carte" aria-label="Chronologie">
+  <button id="lire"></button>
+  <div class="heure"><strong id="h"></strong><span id="hs"></span></div>
+  <div class="seg vit" id="vit" role="group" aria-label="Vitesse de marche"></div>
+  <div class="curseur"><div id="reperes" aria-hidden="true"></div><input id="t" type="range" step="any" aria-label="Heure"><div class="bornes"><span id="t0"></span><span id="t1"></span></div></div>
+</section>
+
+<div id="alerte" role="status" hidden></div>
+
+<dialog id="sources" class="carte" aria-label="Sources et limites">
+  <header><h2>Sources et limites</h2><button class="ib" id="f-sources" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+  <h3>Trajets</h3>
+  <p>Trait plein : trajet connu, ou parcours en cours de lecture. Pointillés : hypothèse, sans preuve. Les tracés suivent les rues, mais personne ne sait s'il les a prises. Les heures supposent un départ à 4 h 45, à vitesse constante. Contenu à jour au 29 décembre 2026.</p>
+  <h3>Caméras</h3>
+  <p>Relevé OpenStreetMap, incomplet par nature. Les lieux « à confirmer » sont des endroits souvent équipés, sans preuve qu'une caméra existe. Informations de presse : <a href="https://france-jeunes.net/actualites/disparition-luka-kehl-hypotheses-examinees-enquete-franco-allemande/">France Jeunes</a> du 24 décembre et <a href="https://france3-regions.franceinfo.fr/grand-est/bas-rhin/strasbourg-0/luka-21-ans-porte-disparu-apres-une-soiree-en-boite-de-nuit-pres-de-strasbourg-une-enquete-est-ouverte-pour-disparition-inquietante-3466817.html">France 3</a> du 15 décembre.</p>
+  <h3>Sources</h3>
+  <p><a href="https://www.presseportal.de/blaulicht/pm/110975/6410774">Police d'Offenburg</a>, <a href="https://luka.gaugein.fr/">site de la famille</a>, <a href="https://www.stuttgarter-zeitung.de/lokales/baden-wuerttemberg/in-kehl-verliert-sich-die-spur-polizei-tappt-rund-um-den-vermissten-luka-g-weiter-im-dunkeln-79879513.html">Stuttgarter Zeitung</a>, <a href="https://france-jeunes.net/actualites/disparition-luka-kehl-hypotheses-examinees-enquete-franco-allemande/">France Jeunes</a>, <a href="https://pokaa.fr/2026/12/27/disparition-de-luka-a-kehl-la-piste-criminelle-est-ecartee-mais-les-recherches-continuent/">Pokaa</a>, <a href="https://infodujour.fr/societe/police/88802-disparition-de-luka-gaugein-a-kehl-le-mystere-sepaissit-la-famille-denonce-les-lenteurs-de-lenquete">Info du jour</a>, <a href="https://viralmag.fr/disparition-de-luka-gaugein-a-kehl-temoignages-et-mysteres/">Viralmag</a>, <a href="https://www.hitradio-ohr.de/nach-hinweis-polizei-sucht-mit-hubschrauber-am-rheinufer-nach-vermisstem-luka-3149105/">Hitradio Ohr</a>, <a href="https://schwaebische.de/regional/baden-wuerttemberg/was-geschah-nach-der-clubnacht-keine-spur-von-vermisstem-5112017">Schwäbische</a>, <a href="https://fr.headtopics.com/news/disparition-de-luka-gaugein-21-ans-a-kehl-le-pere-91092054">Femme actuelle, reprise</a>, <a href="https://db.info/downloads/schedule/Regeltafel_3148.pdf">départs de la gare</a>, <a href="https://media.cts-strasbourg.eu/fiches-horaires/lignes/Hiver%202025_2026/TramD_rentree25.pdf">horaires du tram D</a>.</p>
+</dialog>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="traces.js"></script>
+<script src="pistes.js"></script>
+<script src="cameras.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
